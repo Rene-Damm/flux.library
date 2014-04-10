@@ -1,0 +1,7 @@
+@prefix sys: <rsn:System.>
+@prefix doc: <rsn:System.Documentation.>
+@prefix : <rsn:System.Math.>
+
+
+Vector2F ####????
+    is sys:Class.

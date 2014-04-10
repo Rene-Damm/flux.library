@@ -1,0 +1,86 @@
+[ Description( "" )
+  Copyright( "Copyright (C) 2012 M&R Enterprises"
+  Author( "M&R Enterprises" ) 
+  License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
+           "and associated documentation files (the "Software"), to deal in the Software without restriction, "
+           "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, "
+           "and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, "
+           "subject to the following conditions:\n"
+           "\n"
+           "The above copyright notice and this permission notice shall be included in all copies or substantial "
+           "portions of the Software.\n"
+           "\n"
+           "THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT "
+           "LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN "
+           "NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, "
+           "WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE "
+           "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE." ) ]
+
+module System::Objects
+{
+    features Types
+    {
+        [ Description( "The toplevel type which all other types are based on." ) ]
+        abstract sealed type Object;
+
+        ////REVIEW: really have this?  if yes, move
+        [ ]
+        object Global;
+
+        ////REVIEW: Move!
+        type Literal = Boolean | Byte | Integer | Float | Double | String;
+    }
+
+    features Fields
+    {
+        ////REVIEW: move hashing elsewhere?
+        external field HashCode( Object ) : Integer;
+    }
+ 
+    features Methods
+    {
+        method New< instantiable mutable T : Object >() : mutable T
+        {
+            return object : T;
+        }
+        
+        method New< instantiable immutable T : Object >() : T
+        {
+            return object : T;
+        }
+        
+        [ Description( "Return v:True if the given object is of type t:Object." ) ]
+        sealed external method IsA< T : Object >( Object ) : Boolean;
+        
+        [ Description( "Return v:True if both values physically represent the same object." ) ]
+        sealed external method IsSameObjectAs( A : Object, B : Object ) : Boolean;
+
+        [ Description( "" ) ]
+        sealed external method AsA< T : Object >( Object ) : T;
+
+        [ Description( "" ) ]
+        sealed external method MayBeA< T : Object >( Object ) : Optional< T >;
+
+        [ Description( "Convert the given v:Object to a value of the given type t:T." )
+          Note( "A conversion with a matching signature must be defined or a compile-time error will result." )
+          Example( "1.To< String > // Evaluates to \"1\"." ) ]
+        abstract method To< T : Object >( Object ) : T;
+        
+        sealed external method To< Target : Source, Source : Object >( Source ) : Target;
+        
+        [ Description( "Compare two objects for equality.  By default, two objects are considered equal "
+                       "only if they are in fact the same object." ) ]
+        method \==( A : Object, B : Object ) : Boolean
+        {
+            return ( A.IsSameObjectAs( B ) );
+        }
+
+        [ Description( "" )
+          Note( "This method cannot be specialized on; it is always the inverse of f:\== equality.  To "
+                "define custom equality tests, override f:\==." ) ]
+        sealed method \!=( A : Object, B : Object ) : Boolean
+        {
+            return !( A == B );
+        }
+    }
+}

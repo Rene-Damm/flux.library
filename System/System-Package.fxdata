@@ -1,0 +1,24 @@
+@prefix doc: <rsn:System.Documentation.>
+@prefix sys: <rsn:System.>
+@prefix : <rsn:System.Package.>
+
+# -----------------------------------------------------------------------------
+#   Classes.
+# -----------------------------------------------------------------------------
+
+Package
+    is sys:Class;
+    doc:Description "A package is a collection of [[Object|objects]]."@en;
+    doc:Example "<package://MyPackage> is Package."@{N3}.
+    
+File
+    is sys:Class;
+    doc:Description "Class for objects that represent files."@en;
+    doc:Note "".
+
+Repository
+    is sys:Class.
+    
+# -----------------------------------------------------------------------------
+#   Properties.
+# -----------------------------------------------------------------------------

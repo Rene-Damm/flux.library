@@ -1,0 +1,74 @@
+[ Description( "A framework for constructing stream parsers." )
+  Copyright( "Copyright (C) 2012 M&R Enterprises"
+  Author( "M&R Enterprises" ) 
+  License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
+           "and associated documentation files (the "Software"), to deal in the Software without restriction, "
+           "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, "
+           "and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, "
+           "subject to the following conditions:\n"
+           "\n"
+           "The above copyright notice and this permission notice shall be included in all copies or substantial "
+           "portions of the Software.\n"
+           "\n"
+           "THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT "
+           "LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN "
+           "NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, "
+           "WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE "
+           "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE." ) ]
+
+[ Description( "A framework for parsing streams of tokens." ) ]
+module System::Utilities::Parsing
+{
+    features Types
+    {
+        [ Description( "" ) ]
+        private type Token = Object;
+
+        private type Value = Object;
+        
+        private type State = Object;    
+
+        [ Description( "A scanner is a stream of tokens that can " ) ]
+        type Scanner< Token > =   LookAheadInputStream< Token >
+                                & PositionableStream< Integer >;
+
+        type ParseResult< Token, Value > = ( Value | ParseError, Scanner< Token > );
+
+        ////REVIEW: state should move into the role of 'this'; must be allowed to be mutable
+        [ Description( "A parser is a function that recognizes structure in all or part of an input stream of tokens and turns the recognized structure "
+                       "into a corresponding constructed value." ) ]
+        type Parser< Token, Value, State > = ( mutable Scanner< Token >, State ) -> ParseResult< Token, Value >;
+
+        abstract type Parser< Token, Value, State >;
+
+        immutable type ParseError;
+    }
+
+    features Methods
+    {
+        [ Description( "Advance the scanner past the next token if it matches v:Expected." ) ]
+        method Match< Token >( mutable Scanner< Token >, Expected : Token ) : Boolean
+        {
+            if ( Scanner.PeekNext != Expected )
+                return false;
+
+            Scanner.Read;
+            return true;
+        }
+
+        method \|< Token, Value, State >( FirstParser : Parser< Token, Value, State >, SecondParser : Parser< Token, Value, State > ) : Parser< Token, Value, State >
+        {
+            local function Parse( mutable Scanner< Token >, mutable State ) : Value | ParseError
+            {
+                local FirstResult := FirstParser( Scanner, State );
+                if ( FirstResult.IsA< Value > )
+                    return FirstResult;
+
+                ////FIXME: this gives less than optimal parse errors
+                return SecondParser( Scanner, State );
+            }
+            
+            return bind ( Parse );
+        }
+    }
+}

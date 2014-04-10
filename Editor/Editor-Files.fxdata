@@ -1,0 +1,34 @@
+@prefix doc: <object:System.Documentation.>
+@prefix sys: <object:System.>
+@prefix pkg: <object:System.Package.>
+@prefix : <object:Editor.Files.>
+
+# -----------------------------------------------------------------------------
+#   Classes.
+# -----------------------------------------------------------------------------
+       
+DataFile
+    is sys:Class;
+    doc:Description "Class of files containing object data."@en;
+    sys:SubclassOf pkg:File;
+    doc:Description ""@en;
+    sys:MimeType "application/x-game-data".
+    
+ScriptFile
+    is sys:Class;
+    doc:Description "Class of files containing script code."@en;
+    sys:SubclassOf pkg:File;
+    sys:mimeType "application/x-game-script".
+    
+EditorFile
+    is sys:Class;
+    doc:Description ""@en;
+    sys:SubclassOf pkg:File;
+    doc:Description "An "@en;
+    sys:MimeType "application/x-game-editor".
+    
+ProjectFile
+    is sys:Class;
+    doc:Description ""@en;
+    sys:SubclassOf pkg:File;
+    sys:MimeType "application/x-game-project".

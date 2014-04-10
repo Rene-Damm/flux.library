@@ -1,0 +1,50 @@
+
+module System::Object::Traits
+{
+    features Types
+    {
+        abstract type Trait;
+
+            [ Description( "An object that has an identity that is unique from its peers." ) ]
+            abstract type Traits::Unique< Key : Object = Integer > : Trait;
+            
+                [ Description( "An object that is unique within the context of a specific object." ) ]
+                abstract type Traits::LocallyUnique< Key : Object = Integer, Context : Object > : Trait::Unique< Key >;
+                
+                [ Description( "An object that has a strictly unique identity beyond ..." ) ]
+                abstract type Traits::GloballyUnique< Key : Guid > : Trait::Unique< Key >;
+            
+            [ Description( "An object that has a name." ) ]
+            abstract type Traits::Named : Trait;
+
+                abstract type Traits::Nameable : Named;
+
+            [ Description( "An object which can be owned by another object." ) ]
+            abstract type Traits::Owned< Owner : Object > : Trait;
+
+                abstract type Traits::Ownable< Owner : Object > : Owner< Owner >;
+
+            abstract type Traits::Hosted< Host : Object > : Trait;
+
+            abstract type Traits::Child< Parent : Object > : Trait;
+
+            abstract type Traits::Parent< Children : Object > : Trait;
+    }
+
+    features Fields
+    {
+        [ Description( "Value that uniquely identifies the object among its peers." ) ]
+        field Id< Key : Object >( Traits::Unique< Key > ) : Key;
+        
+        [ Description( "Object with respect to which the object is unique." ) ]
+        field Context( Traits::Unique ) : Object;
+
+        [ Description( "Name of the object." ) ]
+        field Name( Traits::Named ) : String;
+        
+        [ Description( "Other object that owns the object." ) ]
+        field Owner< Owner : Object >( Traits::Owned< Owner > ) : Owner;
+
+        field Parent< Parent : Object >( Traits::Child< Parent > ) : Parent;
+    }
+}

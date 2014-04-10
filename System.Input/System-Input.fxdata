@@ -1,0 +1,17 @@
+@prefix sys: <rsn:System.>
+@prefix doc: <rsn:System.Documentation.>
+@prefix : <rsn:System.Input.>
+
+
+InputDevice
+    is sys:Class;
+    sys:SubclassOf sys:Enumeration.
+
+Keyboard
+    is InputDevice.
+
+Mouse
+    is InputDevice.
+
+Touchpad
+    is InputDevice.

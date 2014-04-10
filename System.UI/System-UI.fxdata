@@ -1,0 +1,132 @@
+@prefix sys: <rsn:System.>
+@prefix doc: <rsn:System.Documentation.>
+@prefix gfx: <rsn:System.Graphics.>
+@prefix : <rsn:System.UI.>
+
+<>
+    doc:Description "A schema for describing user interfaces."@en;
+    doc:Details ""@en.
+
+#------------------------------------------------------------------------------
+#    Styles.
+#------------------------------------------------------------------------------
+
+Style
+    is sys:Class.
+
+BackgroundColor
+    is sys:Property;
+    sys:Domain Style;
+    sys:Range gfx:Color.
+
+ForegroundColor
+    is sys:Property;
+    sys:Domain Style;
+    sys:Range gfx:Color.
+
+FontColor
+    is sys:Property;
+    sys:Domain Style;
+    sys:Range gfx:Color.
+
+Font
+    is sys:Property;
+    sys:Domain Style;
+    sys:Range gfx:Font.
+
+#------------------------------------------------------------------------------
+#    Actions.
+#------------------------------------------------------------------------------
+
+Action
+    is sys:Class.
+
+TriggerAction
+    is sys:Property;
+    sys:Domain Element;
+    sys:Range Action.
+
+#------------------------------------------------------------------------------
+#    Elements.
+#------------------------------------------------------------------------------
+
+Element
+    is sys:Class.
+
+TooltipText
+    is sys:Property;
+    sys:Domain Element;
+    sys:Range String.
+
+TooltipElement
+    is sys:Property;
+    sys:Domain Element;
+    sys:Range Element.
+
+Layout
+    is sys:Class;
+    sys:SubclassOf Element.
+
+Grid ####????
+    is sys:Class;
+    sys:SubclassOf Layout.
+
+GridWidth
+    is sys:Property;
+    sys:Domain Element.
+
+GridCell
+    is sys:Property;
+    sys:Domain Element;
+    sys:Range sys:List;
+    sys:ElementType Integer;
+    sys:FixedSize 2.
+
+Group
+    is sys:Class;
+    sys:SubclassOf Element.
+
+Text ####????
+    is sys:Class;
+    sys:SubclassOf Element.
+
+Window
+    is sys:Class;
+    sys:SubclassOf Element.
+
+Position
+    is sys:Property;
+    sys:Domain Window;
+    sys:Range List;
+    sys:ElementType Float.
+
+Width
+    is sys:Property;
+    sys:Domain Window;
+    sys:Range Float.
+
+Height
+    is sys:Property;
+    sys:Domain Window;
+    sys:Range Float.
+
+ZDepth
+    is sys:Property;
+    doc:Description "Property that allows XXXs to be ordered relative to each other by assigning them different drawing depths."@en.
+    sys:Domain Window;
+    sys:Range Integer.
+
+Button
+    is sys:Class.
+
+PushButton
+    is sys:Class;
+    sys:SubclassOf Button.
+
+ToggleButton
+    is sys:Class;
+    sys:SubclassOf Button.
+
+RadioButton
+    is sys:Class;
+    sys:SubclassOf Button.

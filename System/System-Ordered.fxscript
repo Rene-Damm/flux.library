@@ -1,0 +1,112 @@
+[ Description( "Abstract functionality for objects that have an inherent ordering relation." )
+  Copyright( "Copyright (C) 2012 M&R Enterprises"
+  Author( "M&R Enterprises" ) 
+  License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
+           "and associated documentation files (the "Software"), to deal in the Software without restriction, "
+           "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, "
+           "and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, "
+           "subject to the following conditions:\n"
+           "\n"
+           "The above copyright notice and this permission notice shall be included in all copies or substantial "
+           "portions of the Software.\n"
+           "\n"
+           "THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT "
+           "LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN "
+           "NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, "
+           "WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE "
+           "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE." ) ]
+
+module System::Ordered
+{
+    features Types
+    {
+		[ Description( "A type of object that has a clearly established ordering relation with respect to t:Object." ) ]
+		abstract type Trait::Ordered< Object > : Trait;
+
+            [ Description( "A type of object where instances are elements of a clearly defined sequence." ) ]
+            abstract type Trait::Sequential< Object > : Trait::Ordered< Object >;
+
+        ////TODO: bring together with Span
+        ////TODO: move to separate file
+        abstract type Range< Ordered >;
+    }
+
+    features Fields
+    {
+        field Minimum< Ordered > ( Range< Ordered > ) : Ordered;
+        field Maximum< Ordered > ( Range< Ordered > ) : Ordered;
+        field IsMinimumInclusive( Range ) : Boolean;
+        field IsMaximumInclusive( Range ) : Boolean;
+    }
+    
+    features Methods
+    {
+        using Trait;
+
+        abstract method \< < Object >( A : Ordered< Object >, B : Ordered< Object > ) : Boolean;
+        
+        abstract method \> < Object >( A : Ordered< Object >, B : Ordered< Object > ) : Boolean;
+
+        method \<= < Object >( A : Ordered< Object >, B : Ordered< Object > ) : Boolean
+        {
+            return ( A < B || A == B );
+        }
+
+        method \>= < Object >( A : Ordered< Object >, B : Ordered< Object > ) : Boolean
+        {
+            return ( A > B || A == B );
+        }
+
+        abstract method \++ < Sequential< Object > >( Sequential< Object > ) : Sequential< Object >;
+
+        abstract method \-- < Sequential< Object > >( Sequential< Object > ) : Sequential< Object >;
+
+        iterator Up!< Sequential< Object > >( once Sequential< Object > ) : Sequential< Object >
+        {
+            local Current := Sequential;
+            loop
+            {
+                yield Current;
+                ++ Current;
+            }
+        }
+
+        iterator Down!< Sequential< Object > >( once Start : Sequential< Object > ) : Sequential< Object >
+        {
+            local Current := Start;
+            loop
+            {
+                yield Current;
+                -- Current;
+            }
+        }
+
+        iterator UpTo!< Sequential< Object > >( once Start : Sequential< Object >, once Limit : Sequential< Object > ) : Sequential< Object >
+            requires Start <= Limit
+        {
+            local Current := Start;
+            loop
+            {
+                if ( Current == Limit )
+                    break!;
+
+                yield Current;
+                ++ Current;
+            }
+        }
+
+        iterator DownTo!< Sequential< Object > >( once Start :  Sequential< Object >, once Limit : Sequential< Object > ) : Sequential< Object >
+            requires Start >= Limit
+        {
+            local Current := Start;
+            loop
+            {
+                if ( Current == Limit )
+                    break!;
+
+                yield Current;
+                -- Current;
+            }
+        }
+    }
+}

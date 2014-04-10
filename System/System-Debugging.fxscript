@@ -1,0 +1,8 @@
+
+module System::Debugging
+{
+    features Methods
+    {
+        external method Breakpoint();
+    }
+}

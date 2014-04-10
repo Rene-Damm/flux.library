@@ -1,0 +1,30 @@
+@prefix doc <rsn:System.Documentation.>
+@prefix sys <rsn:System.>
+@prefix : <rsn:Editor.Project.>
+
+<>
+    doc:Description "A schema for describing projects."@en.
+
+# -----------------------------------------------------------------------------
+#   Classes.
+# -----------------------------------------------------------------------------
+
+Project
+    is sys:Class;
+    doc:Description "A project that can be loaded into the editor."@en.
+
+Node
+    is sys:Class;
+    doc:Description "A node in a project tree."@en.
+    
+GroupNode
+    is sys:Class.
+
+PackageGroupNode
+    is sys:GroupNode;
+    doc:description ""@en.
+
+# -----------------------------------------------------------------------------
+#   Properties.
+# -----------------------------------------------------------------------------
+

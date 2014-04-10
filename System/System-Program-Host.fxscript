@@ -1,0 +1,15 @@
+
+////NO!!!
+
+module System::Program::Host
+{
+    features Types
+    {
+        abstract type Program::Host;
+    }
+
+    features Fields
+    {
+        field Host( Program ) : mutable Program::Host;
+    }
+}

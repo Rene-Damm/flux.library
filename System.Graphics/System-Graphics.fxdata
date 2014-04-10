@@ -1,0 +1,34 @@
+@prefix sys: <rsn:System.>
+@prefix doc: <rsn:System.Documentation.>
+@prefix : <rsn:System.Graphics.>
+
+
+Color
+    is sys:Class;
+    sys:SubclassOf sys:List;
+    sys:ElementType Float;
+    sys:FixedSize 4.
+
+Font
+    is sys:Class.
+
+FontStyle
+    is sys:Class;
+    sys:SubclassOf sys:Enumeration.
+
+FontStyle.Normal
+    is sys:FontStyle.
+
+FontStyle.Italic
+    is sys:FontStyle.
+
+FontStyle.Oblique
+    is sys:FontStyle.
+
+FontStyle.Inherit
+    is sys:FontStyle.
+
+FontFamily
+    is sys:Property;
+    sys:Domain Font;
+    sys:Range sys:String.
