@@ -9,5 +9,8 @@ method System::Runtime
 
     features Methods
     {
+        external method StackTrace();
+
+        external method DebugBreak();
     }
 }
