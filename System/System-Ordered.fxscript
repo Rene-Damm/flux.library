@@ -1,8 +1,8 @@
-[ Description( "Abstract functionality for objects that have an inherent ordering relation." )
-  Copyright( "Copyright (C) 2012 M&R Enterprises"
-  Author( "M&R Enterprises" ) 
-  License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
-           "and associated documentation files (the "Software"), to deal in the Software without restriction, "
+[ Description( "Abstract functionality for objects that have an inherent ordering relation." ) ]
+[ Copyright( "Copyright (C) 2012-2014 Rene Damm" ]
+[ Author( "Rene Damm" ) ]
+[ License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
+           "and associated documentation files (the \"Software\"), to deal in the Software without restriction, "
            "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, "
            "and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, "
            "subject to the following conditions:\n"
@@ -18,33 +18,48 @@
 
 module System::Ordered
 {
+    using Traits;
+
     features Types
     {
 		[ Description( "A type of object that has a clearly established ordering relation with respect to t:Object." ) ]
-		abstract type Trait::Ordered< Object > : Trait;
+        [ Detail( "Every two ordered objects of the same type can be compared so that one will either be clearly less than "
+                  "the other or both will be equal.  However, given one instance of an ordered type, there is not necessarily "
+                  "a clearly defined 'next' instance following it (like it would be the case for integer numbers, for example)." ) ]
+		abstract type Traits::Ordered< Object > : Trait;
 
             [ Description( "A type of object where instances are elements of a clearly defined sequence." ) ]
-            abstract type Trait::Sequential< Object > : Trait::Ordered< Object >;
+            [ Detail( "Given one instance of a sequential type, there is a clearly defined 'next' instance of the same type "
+                      "which can be gotten to by calling f:++." ) ]
+            abstract type Traits::Sequential< Object > : Ordered< Object >;
 
-        ////TODO: bring together with Span
-        ////TODO: move to separate file
-        abstract type Range< Ordered >;
+        [ Description( "A range of values delimited by a lower and an upper bound." ) ]
+        immutable type Range< Ordered >;
     }
 
     features Fields
     {
-        field Minimum< Ordered > ( Range< Ordered > ) : Ordered;
-        field Maximum< Ordered > ( Range< Ordered > ) : Ordered;
+        [ Description( "The lower bound of the range." ) ]
+        field Minimum< Ordered >( Range< Ordered > ) : Ordered;
+        
+        [ Description( "The upper bound of the range." ) ]
+        field Maximum< Ordered >( Range< Ordered > ) : Ordered;
+
+        [ Description( "Whether the lower bound v:Minimum is inclusive or not." ) ]
         field IsMinimumInclusive( Range ) : Boolean;
+
+        [ Description( "Whether the upper bound v:Maximum is inclusive or not." ) ]
         field IsMaximumInclusive( Range ) : Boolean;
     }
     
     features Methods
     {
-        using Trait;
+        using Traits;
 
+        [ Description( "Return v:True if v:A is less than v:B; v:False otherwise." ) ]
         abstract method \< < Object >( A : Ordered< Object >, B : Ordered< Object > ) : Boolean;
         
+        [ Description( "Return v:True if v:A is greater than v:B; v:False otherwise." ) ]
         abstract method \> < Object >( A : Ordered< Object >, B : Ordered< Object > ) : Boolean;
 
         method \<= < Object >( A : Ordered< Object >, B : Ordered< Object > ) : Boolean
@@ -66,7 +81,7 @@ module System::Ordered
             local Current := Sequential;
             loop
             {
-                yield Current;
+                return! Current;
                 ++ Current;
             }
         }
@@ -76,7 +91,7 @@ module System::Ordered
             local Current := Start;
             loop
             {
-                yield Current;
+                return! Current;
                 -- Current;
             }
         }
@@ -90,7 +105,7 @@ module System::Ordered
                 if ( Current == Limit )
                     break!;
 
-                yield Current;
+                return! Current;
                 ++ Current;
             }
         }
@@ -104,7 +119,7 @@ module System::Ordered
                 if ( Current == Limit )
                     break!;
 
-                yield Current;
+                return! Current;
                 -- Current;
             }
         }

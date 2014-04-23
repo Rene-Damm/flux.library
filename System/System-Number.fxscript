@@ -1,8 +1,8 @@
-[ Description( "Basic numeric types and their functions." )
-  Copyright( "Copyright (C) 2012 M&R Enterprises"
-  Author( "M&R Enterprises" ) 
-  License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
-           "and associated documentation files (the "Software"), to deal in the Software without restriction, "
+[ Description( "Basic numeric types and their functions." ) ]
+[ Copyright( "Copyright (C) 2012-2014 Rene Damm" ]
+[ Author( "Rene Damm" ) ]
+[ License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
+           "and associated documentation files (the \"Software\"), to deal in the Software without restriction, "
            "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, "
            "and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, "
            "subject to the following conditions:\n"
@@ -15,26 +15,29 @@
            "NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, "
            "WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE "
            "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE." ) ]
-           
+
 module System::Number
 {
     features Types
     {
-        [ Description( "Abstract supertype of types that represent numerical values." ) ]
+        [ Description( "Abstract supertype of types that represent numeric values." ) ]
         abstract immutable type Number;
 
             final sealed immutable type Byte : Number & Ordered< Byte >;
         
-            [ Description( "A 32bit signed integral value." ) ]
+            [ Description( "A 32-bit signed integral value." ) ]
             final sealed immutable type Integer : Number & Ordered< Integer >;
+
+            [ Description( "A 64-bit signed integral value." ) ]
+            final sealed immutable type Long : Number & Ordered< LongInteger >;
             
-            [ Description( "A 32bit signed floating-point value." ) ]
+            [ Description( "A 32-bit signed floating-point value." ) ]
             final sealed immutable type Float : Number & Ordered< Float >;
 
             final sealed immutable type Double : Number & Ordered< Double >;
 
-        [ Description( "" ) ]
-        type Span< Number >;
+        type Empty< Range > : Range
+            when Range.Min == Range.Max;
 
         [ Description( "Dynamic type for positive numbers; based on f:IsPositive." ) ]
         type Positive< Number > : Number
@@ -42,19 +45,19 @@ module System::Number
             
         [ Description( "Dynamic type for negative numbers; based on f:IsNegative." ) ]
         type Negative< Number > : Number
-            when IsNegative;
+            when Number.IsNegative;
             
-        type NonNegative< Number > : Positive< Number >
-            when !IsNegative;
+        type NonNegative< Number > : Number 
+            when !Number.IsNegative;
 
         type Zero< Number > : Number
-            when IsZero;
+            when Number.IsZero;
 
-        type One< Number > : Positive< Number >
-            when IsOne;
+        type One< Number > : Number
+            when Number.IsOne;
 
         type Ranged< A : Number, B : Number > : Number
-            when this >= A && this <= B;
+            when Number >= A && Number <= B;
 
         [ Description( "A number that is between zero and one." ) ]
         type Normalized< Number > = Ranged< Zero< Number >, One< Number > >;
@@ -68,9 +71,6 @@ module System::Number
     
     features Fields
     {
-        field Min< Number >( Span< Number > ) : Number;
-        
-        field Max< Number >( Span< Number > ) : Number;
     }
     
     features Methods
@@ -79,7 +79,7 @@ module System::Number
         {
             method Default< Byte >() : Byte
             {
-                return 0;
+                return 0b;
             }
 
             method Default< Integer >() : Integer
@@ -89,24 +89,32 @@ module System::Number
             
             method Default< Float >() : Float
             {
-                return 0;
+                return 0.0f;
             }
 
             method Default< Double >() : Double
             {
-                return 0;
+                return 0.0d;
+            }
+
+            method Default< Range >() : Range
+            {
+                return Empty< Range >;
             }
         }
         
         features Creation
         {
-            method New< Span< Number > >( Min : Number, Max : Number ) : Span< Number >
+            [ Description( "Return a range where both the lower and the upper bound are inclusive." ) ]
+            method New< Range< Number > >( Min : Number, Max : Number ) : Range< Number >
                 requires Min <= Max
             {
-                return object : Span< Number >
+                return object : Range< Number >
                 {
-                    Min = Min,
-                    Max = Max
+                      Min = Min
+                    , Max = Max
+                    , MinInclusive = True
+                    , MaxInclusive = False
                 };
             }
         }
@@ -114,46 +122,46 @@ module System::Number
         features Operators
         {
             [ Description( "Add the two given integers." ) ]
-            external method \+( A : Integer, B : Integer ) : Integer;
+            external sealed method \+( A : Integer, B : Integer ) : Integer;
                         
             [ Description( "Add the two given floats." ) ]
-            external method \+( A : Float, B : Float ) : Float;
+            external sealed method \+( A : Float, B : Float ) : Float;
 
             [ Description( "Add the given t:Integer and t:Float." ) ]
-            external method \+( A : Integer, B : Float ) : Float;
+            external sealed method \+( A : Integer, B : Float ) : Float;
             
             [ Description( "Add the given t:Float and t:Integer." ) ]
-            external method \+( A : Float, B : Integer ) : Float;
+            external sealed method \+( A : Float, B : Integer ) : Float;
             
             [ Description( "Subtract the two given integers." ) ]
-            external method \-( A : Integer, B : Integer ) : Integer;
+            external sealed method \-( A : Integer, B : Integer ) : Integer;
                         
             [ Description( "Subtract the two given floats." ) ]
-            external method \-( A : Float, B : Float ) : Float;
+            external sealed method \-( A : Float, B : Float ) : Float;
 
             [ Description( "Subtract the given t:Integer and t:Float." ) ]
-            external method \-( A : Integer, B : Float ) : Float;
+            external sealed method \-( A : Integer, B : Float ) : Float;
             
             [ Description( "Subtract the given t:Float and t:Integer." ) ]
-            external method \-( A : Float, B : Integer ) : Float;
+            external sealed method \-( A : Float, B : Integer ) : Float;
             
             [ Description( "Multiply the two given integers." ) ]
-            external method \*( A : Integer, B : Integer ) : Integer;
+            external sealed method \*( A : Integer, B : Integer ) : Integer;
                         
             [ Description( "Multiply the two given floats." ) ]
-            external method \*( A : Float, B : Float ) : Float;
+            external sealed method \*( A : Float, B : Float ) : Float;
 
             [ Description( "Multiply the given t:Integer and t:Float." ) ]
-            external method \*( A : Integer, B : Float ) : Float;
+            external sealed method \*( A : Integer, B : Float ) : Float;
             
             [ Description( "Multiply the given t:Float and t:Integer." ) ]
-            external method \*( A : Float, B : Integer ) : Float;
+            external sealed method \*( A : Float, B : Integer ) : Float;
             
             [ Description( "Return the negated value of v:Integer." ) ]
-            external method \-( Integer ) : Integer;
+            external sealed method \-( Integer ) : Integer;
             
             [ Description( "return the negated value of v:Float." ) ]
-            external method \-( Float ) : Float;
+            external sealed method \-( Float ) : Float;
             
             method \+< Number >( A : Span< Number >, B : Span< Number > ) : Span< Number >
             {
@@ -255,6 +263,21 @@ module System::Number
             {
                 return Float;
             }
+
+            [ Description( "Return a representation like '[1-2]' of the range." ) ]
+            [ Detail( "A '[' bracket on the lower bound means inclusive, a ']' bracket exclusive.  A ']' bracket on the upper "
+                      "bound means inclusive, a '['  bracket exclusive." )]
+            method To< String >( Range ) : String
+            {
+                return "{0}{1}-{2}{3}"
+                    .ExpandWith
+                    (
+                          Range.MinInclusive ? '[' : ']'
+                        , Range.Min
+                        , Range.Max
+                        , Range.MaxInclusive ? ']' : '['
+                    );
+            }
         }
         
         features Math
@@ -347,7 +370,7 @@ module System::Number
               Example( "// Dump all elements of a list.\n"
                        "loop\n"
                        "{\n"
-                       "    Print( "{0} = {1}".ExpandWith( 0.Up!, List.Elements! ) );\n"
+                       "    Print( \"{0} = {1}\".ExpandWith( 0.Up!, List.Elements! ) );\n"
                        "}" ) ]
             iterator method Up!( once From : Integer, once Step := 1 ) : Integer
             {

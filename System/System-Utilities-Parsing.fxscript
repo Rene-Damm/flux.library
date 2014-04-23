@@ -1,8 +1,8 @@
-[ Description( "A framework for constructing stream parsers." )
-  Copyright( "Copyright (C) 2012 M&R Enterprises"
-  Author( "M&R Enterprises" ) 
-  License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
-           "and associated documentation files (the "Software"), to deal in the Software without restriction, "
+[ Description( "A framework for constructing stream parsers." ) ]
+[ Copyright( "Copyright (C) 2012-2014 Rene Damm" ]
+[ Author( "Rene Damm" ) ]
+[ License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
+           "and associated documentation files (the \"Software\"), to deal in the Software without restriction, "
            "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, "
            "and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, "
            "subject to the following conditions:\n"
@@ -16,7 +16,6 @@
            "WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE "
            "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE." ) ]
 
-[ Description( "A framework for parsing streams of tokens." ) ]
 module System::Utilities::Parsing
 {
     features Types
@@ -28,32 +27,83 @@ module System::Utilities::Parsing
         
         private type State = Object;    
 
-        [ Description( "A scanner is a stream of tokens that can " ) ]
-        type Scanner< Token > =   LookAheadInputStream< Token >
-                                & PositionableStream< Integer >;
+        private type TokenIndex = NonNegative< Integer >;
 
-        type ParseResult< Token, Value > = ( Value | ParseError, Scanner< Token > );
+        [ Description( "An input stream needs to provide look-ahead and positioning capabilities to be usable for pasing." ) ]
+        type ParseableInputStream< Token > =   LookAheadInputStream< Token >
+                                             & PositionableStream< TokenIndex >;
+
+        type ParseResult< Value > = Value | ParseError;
 
         ////REVIEW: state should move into the role of 'this'; must be allowed to be mutable
         [ Description( "A parser is a function that recognizes structure in all or part of an input stream of tokens and turns the recognized structure "
                        "into a corresponding constructed value." ) ]
-        type Parser< Token, Value, State > = ( mutable Scanner< Token >, State ) -> ParseResult< Token, Value >;
+        [ Detail( "As a side-effect, a parser will advance the given v:Stream as far as it gets in the input." ) ]
+        type Parser< Token, Value, State > = ( mutable Stream : ParseableInputStream< Token >, State ) -> ParseResult< Value >;
 
         abstract type Parser< Token, Value, State >;
 
         immutable type ParseError;
+
+        [ Description( "" ) ]
+        immutable type ParseRegion : Range< TokenIndex >;
+    }
+
+    features Fields
+    {
+        [ Description( "Rename v:Min to v:LeftPosition." ) ]
+        field LeftPosition( ParseRegion ) = ParseRegion.Min;////REVIEW: syntax too easily ambiguous with initialization; problem, though?
+
+        [ Description( "Rename v:Max to v:RightPosition." ) ]
+        field RightPosition( ParseRegion ) = ParseRegion.Max;
+
+        [ Description( "The lower bound of a t:ParseRegion is always inclusive (i.e. the token at the given index "
+                       "is b:inside the region." ) ]
+        field MinInclusive( ParseRegion ) = True;
+
+        [ Description( "The upper bound of a t:ParseRegion is always exclusive (i.e. the token at the given index "
+                       "is b:not inside the region." ) ]
+        field MaxInclusive( ParseRegion ) = False;
     }
 
     features Methods
     {
-        [ Description( "Advance the scanner past the next token if it matches v:Expected." ) ]
-        method Match< Token >( mutable Scanner< Token >, Expected : Token ) : Boolean
+        method New< ParseRegion >( LeftPosition : TokenIndex, RightPosition : TokenIndex ) : ParseRegion
+            requires LeftPosition <= RightPosition
         {
-            if ( Scanner.PeekNext != Expected )
+            return object : ParseRegion
+            {
+                  LeftPosition = LeftPosition
+                , RightPosition = RightPosition
+            };
+        }
+
+        [ Description( "Advance v:Stream past the next token if it matches v:Expected." ) ]
+        [ Return( "v:True if the next token was v:Expected or v:False if it wasn't (in which case v:Stream is unmodified." ) ]
+        method Match< Token >( mutable Stream : ParseableInputStream< Token >, Expected : Token ) : Boolean
+        {
+            if ( Stream.PeekNext != Expected )
                 return false;
 
-            Scanner.Read;
+            Stream.Read;
             return true;
+        }
+
+        method Match< Token >( mutable Stream : ParseableInputStream< Token >, Expected : Enumerable< Token > ) : Boolean
+        {
+            loop
+            {
+                local Token := All!( Expected );
+                if ( !Stream.Match( Token ) )
+                    return false;
+            }
+
+            return true;
+        }
+
+        method Match< Token >( mutable Stream : ParseableInputStream< Token >, Expected : Token... ) : Boolean
+        {
+            return Match( Stream, Expected );
         }
 
         method \|< Token, Value, State >( FirstParser : Parser< Token, Value, State >, SecondParser : Parser< Token, Value, State > ) : Parser< Token, Value, State >

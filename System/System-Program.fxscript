@@ -1,8 +1,8 @@
-[ Description( "" )
-  Copyright( "Copyright (C) 2012 M&R Enterprises"
-  Author( "M&R Enterprises" ) 
-  License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
-           "and associated documentation files (the "Software"), to deal in the Software without restriction, "
+[ Description( "" ) ]
+[ Copyright( "Copyright (C) 2012-2014 Rene Damm" ]
+[ Author( "Rene Damm" ) ]
+[ License( "Permission is hereby granted, free of charge, to any person obtaining a copy of this software "
+           "and associated documentation files (the \"Software\"), to deal in the Software without restriction, "
            "including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, "
            "and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, "
            "subject to the following conditions:\n"
@@ -10,63 +10,60 @@
            "The above copyright notice and this permission notice shall be included in all copies or substantial "
            "portions of the Software.\n"
            "\n"
-           "THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT "
+           "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT "
            "LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN "
            "NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, "
            "WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE "
            "SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE." ) ]
 
-////REVIEW: nope, not like that; 
+////REVIEW: nope, not like that; though... even with the REST stuff, programs still have these phases (except update) 
 
-module System::Application
+module System::Program
 {
     features Types
     {
-        object Application : NamedObject;
+        ////REVIEW: why have this?
+        object Program : NamedObject;
 
-        abstract type Application::Operation : Operation;
-            type Application::Startup : Application::Operation;
-            type Application::Shutdown : Application::Operation;
-            type Application::Resume : Application::Operation;
-            type Application::Suspend : Application::Suspend;
-            type Application::Update : Application::Update;
+        abstract type Program::Operation : Operation;
+        
+            type Program::Startup : Program::Operation;
+            type Program::Shutdown : Program::Operation;
+            type Program::Resume : Program::Operation;
+            type Program::Suspend : Program::Suspend;
     }
 
     features Methods
     {
-        function OnStartup( mutable Application )
+        function OnStartup( mutable Program )
         {
         }
 
-        around method OnStartup( Application )
+        around method OnStartup( Program )
         {
-            do ( Application::Startup )
+            try ( New< Program::Startup > )
             {
                 resend;
             }
         }
 
-        function OnShutdown( mutable Application )
+        function OnShutdown( mutable Program )
         {
         }
 
-        around method OnShutdown( Application )
+        around method OnShutdown( Program )
         {
-            do ( Application::Shutdown )
+            try ( New< Program::Shutdown > )
             {
                 resend;
             }
         }
 
-        function OnSuspend( mutable Application )
+        function OnSuspend( mutable Program )
         {
         }
 
-        function OnResume( mutable Application )
-        {
-        }
-
-        function OnUpdate( mutable Application )
+        function OnResume( mutable Program )
         {
         }
     }

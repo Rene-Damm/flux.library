@@ -7,9 +7,158 @@ and being instructed by such a tool as to what to compile, the Flux compiler is 
 incremental build tool that does its own dependency analysis.  This enables the compiler to do live
 builds while the inputs are being edited.
 
+Also, the compiler is built as an always-on compiler by default.  This means that compilation is not
+explicitly triggered but rather runs continuously in the background and re-compiles as sources change.
 */
 
 
+/*
+
+Open Issues:
+    - Entry points
+    - Imports/modularity
+    - Object construction
+    - Program composition (is there a source representation?)
+
+
+- "final" on type means "can't derive but can combine"
+    - this still has issues: what if you first comine a final type and then derive from it?
+    - should be enough to warrant the representation doesn't change (i.e. "sealed")
+        - not if we need a way to dynamically determine the type of an instance
+        - could sacrifice precision here and say TypeOf() simply may return the static type in these cases
+    - maybe "final" should work in conjunction with "sealed"
+        - 'Object' for example has the problem that it cannot allow fields to be added to yet subtypes must clearly allow doing so
+- method without return type translates to "function X : args -> Nothing"
+    - function def always has to have return type
+- restrict concurrency to a) async built-in functions (node.js-style) and b) inter-program communication?
+
+*/
+
+/*
+
+There's two things you can do with types: you can derive from them or you can combine them.  Both
+operations form new types based on existing types.  There are only two types in the system that
+are the result of neither (i.e. are predefined types): the top and the bottom type.  The top
+type is the supertype of every other type and the bottom type is the subtype of every other type.
+
+Derivation can be prevented by declaring a type as 'final'.  Combination cannot be prevented.
+
+In addition to combination and derivation, there is modification (as is available for any kind
+of definition).  Modification adds additional semantics to a type.  It can be considered a "mixin"
+operation of sorts.
+
+*/
+
+
+/*
+
+When building hierarchies of types, the question often is whether to use intersection types or
+derivation.  To stick to the kind of example traditionally found in textbooks on object-orientation,
+an animal type hierarchy can be expressed in two ways:
+
+    abstract type Animal;
+        type Cow : Animal;
+        type Dog : Animal;
+        type Goose : Animal;
+
+    // Or:
+
+    type Cow;
+    type Dog;
+    type Goose;
+
+    type Animal = Cow | Dog | Goose;
+
+Which is better?  The answer is -- as it is so often: it depends.
+
+
+    method Eat( Cow, Food ) {}
+    method Eat( Dog, Food ) {}
+    method Eat( Goose, Food ) {}
+
+    ////does this automatically make calling Eat on Animal valid?  that would be like implicitly defining functions
+
+There's several attractive properties about the intersection type: No 
+
+*/
+
+
+/*
+
+Types and functions are enough.  Give me a powerful type system and a powerful function model and
+I'm happy.  Flux is that.
+
+However, there's other stuff that's convenient.  But it can all be modeled on top of types and
+functions.  This is what Flux does.  There's a number of convenience mechanisms modeled on top of
+the underlying language of just types and functions.
+
+-------------------
+
+I love object-orientation.  I think .NET and C# are extremely awesome.
+
+However, I miss the old days of procedural programming.  The days when you had just types and
+functions and things seemed so much simpler.  I want that back.  But I also want all the new stuff
+-- just in a way where it's still just types and functions.
+
+Flux is that.  It's types and functions and nothing else.  But both its type system as well as
+its function model are sophisticated and powerful beyond what the old procedural languages used
+to give you.  Flux is fully object-oriented yet still, it's all just types and functions and you
+can ...
+*/
+
+/*
+
+There's two dimensions to every code style: readability and "mergability".  Readability is a human-oriented
+dimension and as such somewhat subjective in nature.  It is a general measure of how easily the code can be
+read and understood by programmers.  "Mergability" is a machine-oriented dimension that refers to how easily
+modifications to the same piece of code can be merged without conflict (that then requires human intervention).
+
+A simple example is the member initialization syntax in C++:
+
+    MyClass()
+        : MySuperClass( 1, 2, 3 ),
+          MyField1( "test" ),
+          MyField2( 1.0 )
+    {
+    }
+
+As is customary, this places the comma at the end of the line.  If, however, you want to add a new member
+initializer, you have to modify two lines of code even though you are really only adding one thing.
+
+If, however, the snippet above is written as
+
+    MyClass()
+        : MySuperClass( 1, 2, 3 )
+        , MyField1( "test" )
+        , MyField2( 1.0 )
+    {
+    }
+
+a new member initializer can easily be added by touching only a single line.  If two programmers independently
+add two member initializer, the result can easily be merged whereas with the code style above there will be
+a conflict requiring manual resolution.
+
+Additionally, the style is arguably no less readable (if not more readable, in fact).
+
+*/
+
+/*
+
+While for the sake of reflection, it may make sense to create dispatcher functions that are as general as Object->Object,
+using them for every normal function call does not make sense and will be very slow.  Generally, the compiler should
+emit a separate dispatcher for every "entry point" into a generic function.  Or the single dispatcher should have a
+parameter to quickly jump into specific subsections of the dispatch tree.
+
+*/
+
+/*
+
+Development Environment:
+
+- Can comment on arbitrary lines of code; comments saved in repo and versioned like any other code
+- 
+
+*/
 
 ////NOTES: the compiler should be able to work iteratively
 
@@ -20,8 +169,80 @@ builds while the inputs are being edited.
     [
           "foo.flux" // local file
         , "http://www.foobar.com/foo" // remote dependency (library or direct source depending on mime-type)
+        , "package://foobar" // from package repo
     ]
+    , EntryPoints
+    {
+        "Foobars" : { "Get" : "GetFoobars", "Put", "CreateFoobar", "Delete" : "DeleteFoobar", "Update" : "UpdateFoobar" }
+    }
 }
+
+
+Foobar
+    is sys:Program;
+    sys:Includes "foo.flux";
+    sys:Includes "http://www.foobar.com/foo";
+    sys:Includes "package://foobar";
+    sys:HasEntryPoint .
+
+GetFoobars
+    is sys:EntryPoint.
+
+
+
+module MyApp::Tasks
+{
+    features Types
+    {
+        type Task;
+        type TaskList;
+
+        type TaskID = NonNegative< Integer >;
+    }
+
+    features Fields
+    {
+        field ID( Task ) : TaskID;
+        mutable field Title( Task ) : String;
+
+        field Tasks( TaskList ) : Collection< Task >;
+    }
+
+    features Methods
+    {
+        method To< String >( Task ) : String
+        {
+            return "Task {0}: {1}"
+                .ExpandWith
+                (
+                      Task.ID
+                    , Task.Title
+                );
+        }
+
+        iterator method Tasks!( TaskList ) : Task
+        {
+            //.....
+        }
+
+        method FindTask( TaskList, TaskID ) : Optional< Task >
+        {
+            loop
+            {
+                local Task := TaskList.Tasks!;
+                if ( Task.ID == TaskID )
+                    return Task;
+            }
+        }
+
+        method AddTask( TaskList, Task )
+            requires !TaskList.Contains( Task )
+            ensures TaskList.Contains( Task )
+        {
+        }
+    }
+}
+
 
 
 program Flux::Compiler
@@ -47,186 +268,25 @@ module System::Utilities::Parsing::AST
 
     features Types
     {
+        [ Description( "A node in an Abstract Syntax Tree (AST)." ) ]
         abstract type ASTNode;
-            abstract type ASTError;
-            abstract type ASTList< ASTNode >;
+
+            [ Description( "A node that represents a region of source code that could not be successfully parsed." ) ]
+            abstract type ASTError : ASTNode;
+
+            [ Description( "A list of sucessive syntactic elements." ) ]
+            abstract type ASTList< ASTNode > : ASTNode;
     }
 
     features Fields
     {
+        [ Description( "The region in source code covered by the AST node." ) ]
         field Region( ASTNode ) : ParseRegion;
-    }    
+    } 
 }
 
-module System::Compiler::AST
-{
-    features Imports
-    {
-        import type ASTNode;
-        import type ParseRegion;
 
-        field Region( ASTNode ) : ParseRegion;
-    }
 
-    features Types
-    {
-        abstract type ASTClause : ASTNode;
-            abstract type ASTContractClause : ASTClause;
-                type ASTRequiresClause : ASTContractClause;
-                type ASTEnsuresClause : ASTContractClause;
-                type ASTInvariantClause : ASTContractClause;
-            type ASTConstraintClause : ASTClause;
-
-        abstract type ASTModifier : ASTNode;
-            type ASTImmutableModifier : ASTModifier;
-            type ASTMutableModifier : ASTModifier;
-            type ASTSealedModifier : ASTModifier;
-            type ASTFinalModifier : ASTModifier;
-            type ASTAbstractModifier : ASTModifier;
-            type ASTInstantiableModifier : ASTModifier;
-            type ASTExternalModifier : ASTModifier;
-            type ASTImportModifier : ASTModifier;
-            type ASTReadModifier : ASTModifier;
-            type ASTWriteModifier : ASTModifier;
-            type ASTDefaultModifier : ASTModifier;
-
-        abstract type ASTAttribute : ASTNode;
-        abstract type ASTIdentifier : ASTNode;
-        abstract type ASTGlobalQualifier : ASTNode;
-
-        abstract type ASTStatement : ASTNode;
-            type ASTBreakStatement : ASTStatement;
-            type ASTReturnStatement : ASTStatement;
-                type ASTYieldStatement : ASTReturnStatement;
-            abstract type ASTBlockStatement : ASTStatement;
-                type ASTLoopStatement : ASTBlockStatement;
-                type ASTIfStatement : ASTBlockStatement;
-
-        abstract type ASTDefinition : ASTNode;
-            type ASTFunctionDefinition : ASTDefinition;
-            type ASTTypeDefinition : ASTDefinition;
-            type ASTModuleDefinition : ASTDefinition;
-            type ASTVariableDefinition : ASTDefinition;
-            type ASTFieldDefinition : ASTDefinition;
-            type ASTMethodDefinition : ASTDefinition;
-
-        abstract type ASTType : ASTNode;
-            abstract type ASTCombinationType : ASTType;
-                type ASTUnionType : ASTCombinationType;
-                type ASTIntersectionType : ASTCombinationType;
-                type ASTFunctionType : ASTCombinationType;
-
-        abstract type ASTExpression : ASTNode;
-            type ASTLiteralExpression : ASTExpression;
-            type ASTNamedExpression : ASTExpression;
-
-        type ASTCompilationUnit : ASTNode;
-
-        private type ClausesList = ASTList< ASTClause | ASTError >;
-        private type ModifiersList = ASTList< ASTModifier | ASTError >
-        private type AttributesList = ASTList< ASTAttribute | ASTError >;
-    }
-
-    features Fields
-    {
-        field Constraint( ASTConstraintClause ) : ASTExpression;
-
-        field Qualifier( ASTIdentifier ) : ASTIdentifier | ASTError;
-
-        field Clauses( ASTDefinition ) : ClausesList;
-
-        field Modifiers( ASTDefinition ) : ModifiersList;
-
-        field Attributes( ASTDefinition ) : AttributesList;
-
-        field Definitions( ASTCompilationUnit ) : ASTList< ASTDefinition | ASTError >;
-    }
-
-    features Methods
-    {
-        ////REVIEW: these New methods all seem pointless
-
-        method New< ASTModifier >( ParseRegion ) : ASTModifier
-        {
-            return object : ASTModifier { Region = ParseRegion };
-        }
-
-        method New< ASTDefinition >
-            (
-                  ParseRegion
-                , AttributesList
-                , ClausesList
-                , ModifiersList
-            )
-        {
-            return object : ASTDefinition
-                {
-                      Region = ParseRegion
-                    , Attributes = AttributesList
-                    , Clauses = ClausesList
-                    , Modifiers = ModifiersList
-                };
-        }
-    }
-}
-
-module System::Compiler::Parsing
-{
-    features Imports
-    {
-        import type Scanner<>;
-        import type ParseResult<,>;
-
-        import type ASTModifier;
-
-        import method IsAtEnd( Scanner ) : Boolean;
-        import method NoMatch<,>( Scanner ) : ParseResult<,>;
-
-        import method New< ParseRegion >();
-    }
-
-    features Types
-    {
-        type Compiler::ParserState;
-    }
-
-    features Fields
-    {
-    }
-
-    features Methods
-    {
-        method ParseModifier( mutable Scanner< char >, mutable Compiler::ParserState ) : ParseResult< char, ASTModifier >
-        {
-            if ( Scanner.IsAtEnd )
-                return ParseResult::NoMatch< char, ASTModifier >( Scanner );
-
-            local SavedPosition := Scanner.Position;
-            local Result : Optional< ASTModifier > = Nothing;
-
-            local FirstCharacter = Scanner.Next;
-            switch ( FirstCharacter )
-            {
-                case 'i':
-                    if (    Scanner.Match( 'm' )
-                         && Scanner.Match( 'm' )
-                         && Scanner.Match( 'u' )
-                         && Scanner.Match( 't' )
-                         && Scanner.Match( 'a' )
-                         && Scanner.Match( 'b' )
-                         && Scanner.Match( 'l' )
-                         && Scanner.Match( 'e' )
-                         && Scanner.NextIsWordSeparatorOrEOF() )
-                        result = object : ASTModifier { Region = ParseResult };
-            }
-        }
-
-        method ParseDefinition( mutable Scanner< char >, mutable Compiler::ParserState ) : ParseResult< ASTDefinition >
-        {
-
-        }
-    }
-}
 
 
 [ EntryPoint( "Put", "Programs" ) ]////perform cross-program communication by calling external functions marked as EntryPoints?
@@ -242,170 +302,7 @@ module System::Builder
 
 }
 
-module System::Compiler::IR
-{
-    features Types
-    {
-        [ Description( "A node is an element in the intermediate representation." ) ]
-        abstract type IRNode;
 
-            [ Description( "" ) ]
-            type IRRoot : IRNode;
-
-            [ Description( "A fragment is a structured piece of IR that has a hash and an optional set of dependencies on other fragments." ) ]
-            abstract type IRFragment : IRNode;
-
-                [ Description( "" ) ]
-                type IRProgram : IRFragment;
-
-                abstract type IRInput : IRFragment;
-
-                    [ Description( "A piece of source code." ) ]
-                    type IRSource : IRInput;
-
-                    [ Description( "A collection of key/value pairs that influences other fragments." ) ]
-                    type IRSettings : IRInput;
-                    
-                [ Description( "A piece of output generated by the tool chain." ) ]
-                abstract type IROutput : IRFragment;
-
-                    abstract type IRAnalysis : IROutput;
-
-                        abstract type IRCoverageAnalysis : IRAnalysis;
-                        abstract type IRRuleAnalysis : IRAnalysis;
-
-                    abstract type IRExecutable : IROutput;
-
-                ////REVIEW: the line can be quite blurry; something could be an output in one scenario yet be an intermediate in another
-                [ Description( "An intermediate fragment that is neither an input nor an output." ) ]
-                abstract type IRIntermediate : IRFragment;
-
-                    [ Description( "A definition is a named container for one or more implementations." ) ]
-                    abstract type IRDefinition : IRIntermediate & NamedObject;
-
-                        type IRModuleDefinition : IRDefinition;
-                        type IRTypeDefinition : IRDefinition;
-                        type IRFunctionDefinition : IRDefinition;
-                        type IRVariableDefinition : IRDefinition;
-
-                    [ Description( "An implementation " ) ]
-                    abstract type IRImplementation : IRIntermediate;
-
-                        type IRModuleImplementation : IRImplementation;
-                        type IRTypeImplementation : IRImplementation;
-                        type IRFunctionImplementation : IRImplementation;
-                        type IRVariableImplementation : IRImplementation;
-
-            abstract type IRType : IRNode;
-                abstract type IRPredefinedType : IRType;
-                    type IRTopType : IRPredefinedType;
-                    type IRBottomType : IRPredefinedType;
-                abstract type IRCombinationType : IRType;
-                    type IRUnionType : IRCombinationType;
-                    type IRIntersectionType : IRCombinationType;
-                    type IRTupleType : IRCombinationType;
-                    type IRFunctionType : IRCombinationType;
-                abstract type IRDerivedType : IRType;
-                    type IRNamedType : IRDerivedType;
-                        type IRDependentType : IRDerivedType;
-                        type IRVariableType : IRDerivedType;
-                    type IRInstancedType : IRDerivedType;
-
-            abstract type IRInstruction : IRNode;
-                type IRInstructionBlock : IRInstruction;
-                type IRReturnInstruction : IRInstruction;
-
-            [ Description( "A scope for placing definitions in." ) ]
-            type IRScope : IRNode;
-
-            [ Description( "A namespace contains definitions of one specific kind so as to keep them separate from identically named definitions of other kinds." ) ]
-            type IRNamespace< IRDefinition > : IRNode;
-    }
-
-    features Fields
-    {
-        [ Description( "Every node belongs to an IR tree." ) ]
-        field Root( IRNode ) : IRRoot;
-
-        field Programs( IRRoot ) : List< IRProgram >;
-
-        field Sources( IRRoot ) : List< IRSource >;
-
-        features Fragments
-        {
-            [ Description( "" ) ]
-            field Fragments( IRRoot ) : mutable List< IRFragment >;
-
-            [ Description( "Every fragment has a hash representing its current state." ) ]
-            field Hash( IRFragment ) : CryptographicHash;
-
-            mutable field IsDirty( IRFragment ) : Boolean;
-
-            [ Description( "List of fragements that feed into this fragment." ) ]
-            [ Detail( "Every fragment that influences the state of this fragment must be listed as a dependency." ) ]
-            field Dependencies( IRFragment ) : List< IRFragment >;            
-        }
-
-        features Definitions
-        {
-            [ Description( "Every definition is implemented by one or more implementations." ) ]
-            abstract field Implementations( IRDefinition ) : Enumerable< IRImplementation >;
-
-            [ Description( "Every definition is defined within a specific namespace." ) ]
-            field Namespace( IRDefinition ) : IRNamespace;
-        }
-
-        features Implementations
-        {
-            [ Description( "Function and module implementations define their own scopes." ) ]
-            field InnerScope( IRFunctionImplementation | IRModuleImplementation ) : IRScope;
-
-            [ Description( "Function, variable, and type implementations have types." ) ]
-            mutable field Type( IRFunctionImplementation | IRVariableImplementation | IRTypeImplementation ) : IRType;            
-
-            [ Description( "A module definition has a single implementation." ) ]
-            field Implementation( IRModuleDefinition ) : IRModuleImplementation;
-
-            [ Description( "A variable definition has a single implementation." ) ]
-            field Implementation( IRVariableDefinition ) : IRVariableImplementation;
-        }
-
-        features Instructions
-        {
-            [ Description( "Every instruction " ) ]
-            field ResultType( IRInstruction ) : IRType;            
-        }
-
-        field FeatureGroups( IRModuleImplementation ) : ;
-
-
-        field Functions( IRScope ) : IRNamespace< IRFunctionDefinition >;
-
-        field Types( IRScope ) : IRNamespace< IRTypeDefinition >;
-
-        field Modules( IRScope ) : IRNamespace< IRModuleDefinition >;
-
-        field Variables( IRScope ) : IRNamespace< IRVariableDefinition >;
-
-        field GlobalScope( IRProgram ) : IRScope = IRProgram.InnerScope;
-
-        ////global functions and types is a completely new synthesis based on blending all the information from the modules
-
-        [ Description( "" ) ]
-        field Functions( IRProgram ) : Map< String, IRFunction >;
-
-        [ Description( "A map of all named types in the program." ) ]
-        field Types( IRProgram ) : Map< String, IRType >;
-    }
-
-    features Methods
-    {
-        method Program( IRProgram ) : IRProgram
-        {
-            return IRProgram;
-        }
-    }
-}
 
 module System::Compiler::Services::Lookup
 {

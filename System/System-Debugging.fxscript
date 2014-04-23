@@ -3,6 +3,10 @@ module System::Debugging
 {
     features Methods
     {
-        external method Breakpoint();
+        external method DebugBreak();
+
+        external method DebugLog();
+
+        external method Trace();
     }
 }
