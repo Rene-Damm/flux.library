@@ -36,13 +36,13 @@ module System::Compiler::AST
             [ Description( "Clause that adds a contract expression to a definition." ) ]
             abstract type ASTContractClause : ASTClause;
 
-                [ Description( "A k:requires contract clause on a definition." ) ]
+                [ Description( "A c:requires contract clause on a definition." ) ]
                 type ASTRequiresClause : ASTContractClause;
 
-                [ Description( "An k:ensures contract clause on a definition." ) ]
+                [ Description( "An c:ensures contract clause on a definition." ) ]
                 type ASTEnsuresClause : ASTContractClause;
 
-                [ Description( "An k:invariant contract clause on a definition." ) ]
+                [ Description( "An c:invariant contract clause on a definition." ) ]
                 type ASTInvariantClause : ASTContractClause;
 
             type ASTWhenClause : ASTClause;
@@ -57,6 +57,8 @@ module System::Compiler::AST
             type ASTInstantiableModifier : ASTModifier;
             type ASTExternalModifier : ASTModifier;
             type ASTImportModifier : ASTModifier;
+            type ASTUsingModifier : ASTModifier;
+            type ASTIncludeModifier : ASTModifier;
             type ASTReadModifier : ASTModifier;
             type ASTWriteModifier : ASTModifier;
             type ASTDefaultModifier : ASTModifier;
@@ -64,11 +66,32 @@ module System::Compiler::AST
         abstract type ASTStatement : ASTNode;
 
             type ASTBreakStatement : ASTStatement;
+            type ASTContinueStatement : ASTStatement;
             type ASTReturnStatement : ASTStatement;
                 type ASTYieldStatement : ASTReturnStatement;
+                type ASTThrowStatement : ASTReturnStatement;
             abstract type ASTBlockStatement : ASTStatement;
                 type ASTLoopStatement : ASTBlockStatement;
                 type ASTIfStatement : ASTBlockStatement;
+                type ASTSwitchStatement : ASTBlockStatement;
+
+            abstract type ASTExpression : ASTStatement;
+
+                type ASTNameExpression : ASTExpression;
+                abstract type ASTLiteralExpression : ASTExpression;
+                    type ASTCharacterLiteral : ASTLiteralExpression;
+                    type ASTIntegerLiteral : ASTLiteralExpression;
+                    type ASTStringLiteral : ASTLiteralExpression;
+                abstract type ASTOperatorExpression : ASTExpression;
+                    abstract type ASTUnaryOperatorExpression : ASTOperatorExpression;
+                        abstract type ASTIncrementExpression : ASTUnaryOperatorExpression;
+                            type ASTPrefixIncrementExpression : ASTIncrementExpression;
+                            type ASTPostfiIncrementExpression : ASTIncrementExpression;
+                    abstract type ASTBinaryOperatorExpression : ASTOperatorExpression;
+                        type ASTAddExpression : ASTBinaryOperatorExpression;
+                        type ASTSubtractExpression : ASTBinaryOperatorExpression;
+                type ASTDotExpression : ASTExpression;
+                type ASTCallExpression : ASTExpression;
 
         abstract type ASTDefinition : ASTNode;
 
@@ -77,6 +100,7 @@ module System::Compiler::AST
                 type ASTMethodDefinition : ASTFunctionDefinition;
             type ASTTypeDefinition : ASTDefinition;
             type ASTModuleDefinition : ASTDefinition;
+            type ASTNamespaceDefinition : ASTDefinition;
 
             [ Description( "Definition of a local variable." ) ]
             type ASTVariableDefinition : ASTDefinition;
@@ -87,11 +111,6 @@ module System::Compiler::AST
                 type ASTUnionType : ASTCombinationType;
                 type ASTIntersectionType : ASTCombinationType;
                 type ASTFunctionType : ASTCombinationType;
-
-        abstract type ASTExpression : ASTNode;
-
-            type ASTLiteralExpression : ASTExpression;
-            type ASTNameExpression : ASTExpression;
 
         type ASTCompilationUnit : ASTNode;
 
@@ -107,6 +126,8 @@ module System::Compiler::AST
         field Name( ASTAttribute ) : ASTIdentifier;
 
         field Constraint( ASTConstraintClause ) : ASTExpression;
+
+        field Value( ASTLiteralExpression ) : Literal;
 
         field Clauses( ASTDefinition ) : ClausesList;
 

@@ -20,19 +20,15 @@ module System::Compiler::Parsing
 {
 	features Imports
 	{
-		////REVIEW: what about something like this?
 		import module System::Compiler::AST;
-		
 
-		import type Scanner<>;
-		import type ParseResult<,>;
-
-		import type ASTModifier;
+		import type ParseableInputStream<>;
+		import type ParseResult<>;
 
 		import method IsAtEnd( Scanner ) : Boolean;
 		import method NoMatch<,>( Scanner ) : ParseResult<,>;
 
-		import method New< ParseRegion >();
+		import method New< ParseRegion >( NonNegative< Integer >, NonNegative< Integer > );
 	}
 
 	features Types
@@ -59,12 +55,13 @@ module System::Compiler::Parsing
 				return New< ParseRegion >( SavedPosition, Scanner.Position );
 			}
 
-			local FirstCharacter = Scanner.Next;
+			local FirstCharacter := Scanner.Next;
 			switch ( FirstCharacter )
 			{
 				case 'i':
 					if (    Scanner.Match( "mmutable" ) 
 						 && Scanner.NextIsWordSeparatorOrEOF )
+						Result = Action< ASTImmutableModifier >( ... );
 						Result = object : ASTImmutableModifier { Region = Region };
 					break;
 
@@ -77,7 +74,30 @@ module System::Compiler::Parsing
 			return Result;
 		}
 
-		method ParseDefinition( mutable Scanner< char >, mutable Compiler::ParserState ) : ParseResult< ASTDefinition >
+		method ParseDefinition( mutable Scanner, mutable Compiler::ParserState ) : ParseResult< ASTDefinition >
+		{
+
+		}
+	}
+}
+
+[ Description( "Semantic actions invoked while parsing." ) ]
+module System::Compiler::Parsing::Actions
+{
+	features Imports
+	{
+		import type ASTImmutableModifier;
+	}
+
+	features Types
+	{
+		abstract type ParserActions;
+			type ParserActions::CreateAST : ParserActions;
+	}
+
+	features Methods
+	{
+		method Action< ASTModifier >( ParserActions::CreateAST, SourceRegion, ParserState )
 		{
 
 		}

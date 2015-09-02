@@ -1,9 +1,0 @@
-
-
-module System::Observable
-{
-    features Types
-    {
-    	abstract type Observable< Object >;
-    }
-}
